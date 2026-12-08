@@ -18,4 +18,7 @@ export const paths = {
   sitemap: '/sitemap-index.xml',
 };
 
+/** The page of a registry entry; a planned repo has none. */
+export const repoPath = (repo) => (repo.status === 'planned' ? null : paths.repo(repo.name));
+
 export const absolute = (siteUrl, path) => new URL(path, siteUrl).href;

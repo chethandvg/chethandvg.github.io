@@ -37,14 +37,14 @@ SHOW_DRAFTS=1 npm run build  # include posts marked draft: true
 | Path | Contents |
 |---|---|
 | `scripts/` | `sync-data.mjs`, `check-dist.mjs`, `devto.mjs`, and `site-config.mjs` (the one SITE_URL rule they share with `astro.config.mjs`) |
-| `src/lib/` | `routes.mjs` (every URL path), `site.mjs` (registry, repos, proof levels), `jsonld.mjs` (schema.org builders), `graph.mjs` (dependency-graph layout), `og.mjs` (Open Graph PNGs via sharp), `posts.mjs`, `post-meta.mjs` (front-matter schema) |
+| `src/lib/` | `routes.mjs` (every URL path), `site.mjs` (registry, repos, proof levels), `packages.mjs` (the install line and registry link of a package name), `jsonld.mjs` (schema.org builders), `graph.mjs` (dependency-graph layout), `og.mjs` (Open Graph PNGs via sharp), `posts.mjs`, `post-meta.mjs` (front-matter schema) |
 | `src/pages/` | `/`, `/about/`, `/frequencies-of-life/` with `repos/[repo]/` and `posts/[slug]/`, `/rss.xml`, `/robots.txt`, `/og/…png` |
 | `src/components/`, `src/layouts/`, `src/styles/` | Page parts, the shared SEO layout and the light and dark design tokens |
 
 ## How it is verified
 
 - **Build:** CI builds every page on every push and pull request, and deploys `main` to GitHub Pages.
-- **Built pages:** `scripts/check-dist.mjs` runs after every build. It fails unless every page has one canonical URL under `SITE_URL`, a title and a meta description, all JSON-LD parses, every internal link resolves, no link points to another `*.github.io` host or to the reserved paths `/profilescape/` and `/vedic-astrology-toolkit/`, and the sitemap and `robots.txt` exist.
+- **Built pages:** `scripts/check-dist.mjs` runs after every build. It fails unless every page has one canonical URL under `SITE_URL`, a title and a meta description, all JSON-LD parses, every internal link resolves, no link points to another `*.github.io` host or to the reserved paths `/profilescape/` and `/vedic-astrology-toolkit/`, the sitemap and `robots.txt` exist, and every repo page shows the install line and the registry link of each package that `registry.json` lists for its repo (`packages`: its names on crates.io, PyPI and npm).
 - **Links:** the site address comes from `site.json` in [chethandvg/.github](https://github.com/chethandvg/.github), and CI fails on links to an old address.
 
 ## Cite

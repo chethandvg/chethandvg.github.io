@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { GENERATED, ROOT, resolveSiteUrl } from './site-config.mjs';
+import { packageErrors } from '../src/lib/packages.mjs';
 import { PROJECT_PATH } from '../src/lib/routes.mjs';
 
 const WORKSPACE = resolve(ROOT, '..');
@@ -41,6 +42,7 @@ const names = new Set();
 for (const repo of registry.repos) {
   if (names.has(repo.name)) throw new Error(`registry.json lists ${repo.name} twice`);
   if (!(repo.layer in registry.layers)) throw new Error(`registry.json: ${repo.name} has unknown layer ${repo.layer}`);
+  for (const problem of packageErrors(repo)) throw new Error(`registry.json: ${repo.name}: ${problem}`);
   names.add(repo.name);
 }
 for (const repo of registry.repos) {

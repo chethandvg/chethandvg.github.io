@@ -4,7 +4,8 @@
 import site from '../data/generated/site.json';
 import registry from '../data/generated/registry.json';
 import claims from '../data/generated/claims.json';
-import { absolute, paths } from './routes.mjs';
+import { installs } from './packages.mjs';
+import { absolute, paths, repoPath } from './routes.mjs';
 
 export { paths, registry, site };
 
@@ -48,9 +49,10 @@ export const spdx = (id) => `https://spdx.org/licenses/${id}.html`;
 
 export const repos = registry.repos.map((r) => ({
   ...r,
-  path: r.status === 'planned' ? null : paths.repo(r.name),
+  path: repoPath(r),
   github: `https://github.com/${site.owner}/${r.name}`,
   licences: [r.licence, r.content_licence].filter(Boolean),
+  installs: installs(r),
   layerLabel: r.layer === 'meta' ? 'Meta' : `Layer ${r.layer}`,
   ledger: r.name in claims,
   claims: claims[r.name]?.claims ?? [],

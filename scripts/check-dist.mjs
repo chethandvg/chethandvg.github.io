@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Post-build checks on dist/. Every page needs one canonical URL under SITE_URL, a title and
 // a meta description; JSON-LD must parse; no link may point at a reserved project-site path,
-// at another *.github.io host or at a page that was not built; sitemap and robots.txt exist.
+// at another *.github.io host or at a page that was not built; sitemap and robots.txt exist;
+// and a repo page shows the install line and the registry link of each package of its repo.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DIST, siteUrl } from './site-config.mjs';
+import { DIST, readGenerated, siteUrl } from './site-config.mjs';
+import { installs } from '../src/lib/packages.mjs';
+import { repoPath } from '../src/lib/routes.mjs';
 
 const SITE = siteUrl();
 const HOST = new URL(SITE).host;
@@ -80,6 +83,19 @@ for (const file of files) {
   }
 }
 
+let installLines = 0;
+for (const repo of readGenerated('registry').repos) {
+  const path = repoPath(repo);
+  if (!path) continue;
+  const file = `${path.slice(1)}index.html`;
+  const text = files.includes(file) ? readFileSync(join(DIST, file), 'utf8') : '';
+  for (const { command, url } of installs(repo)) {
+    installLines++;
+    if (!text.includes(`>${command}<`)) fail(file, `does not show the install line "${command}"`);
+    if (!text.includes(`href="${url}"`)) fail(file, `does not link to ${url}`);
+  }
+}
+
 if (!files.includes('sitemap-index.xml')) fail('sitemap-index.xml', 'missing');
 if (!files.includes('robots.txt')) fail('robots.txt', 'missing');
 else if (!readFileSync(join(DIST, 'robots.txt'), 'utf8').includes(`Sitemap: ${SITE}/sitemap-index.xml`)) fail('robots.txt', 'does not name the sitemap');
@@ -88,4 +104,4 @@ if (errors.length) {
   console.error(`check-dist: ${errors.length} problem(s)\n${errors.map((e) => `  ${e}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`check-dist: ${pages} pages and ${blocks} JSON-LD blocks OK for ${SITE}`);
+console.log(`check-dist: ${pages} pages, ${blocks} JSON-LD blocks and ${installLines} install lines OK for ${SITE}`);

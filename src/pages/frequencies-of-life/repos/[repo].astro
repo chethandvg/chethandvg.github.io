@@ -39,6 +39,20 @@ const posts = (await getPosts()).filter((p) => p.data.repo === repo.name);
     </dl>
   </section>
 
+  {repo.installs.length > 0 && (
+    <section aria-labelledby="install">
+      <h2 id="install">Install</h2>
+      <dl class="facts">
+        {repo.installs.map((p) => (
+          <>
+            <dt>{p.language}</dt>
+            <dd><code>{p.command}</code> · <a href={p.url}>{p.name} on {p.site}</a></dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  )}
+
   <section aria-labelledby="claims">
     <h2 id="claims">Claims</h2>
     <ClaimsTable repo={repo} />
