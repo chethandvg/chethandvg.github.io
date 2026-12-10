@@ -54,6 +54,8 @@ export const repos = registry.repos.map((r) => ({
   licences: [r.licence, r.content_licence].filter(Boolean),
   installs: installs(r),
   layerLabel: r.layer === 'meta' ? 'Meta' : `Layer ${r.layer}`,
+  // A repo with its own GitHub Pages site serves it at /<name>/ under the same host.
+  site: r.project_site ? abs(`/${r.name}/`) : null,
   ledger: r.name in claims,
   claims: claims[r.name]?.claims ?? [],
 }));

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Post-build checks on dist/. Every page needs one canonical URL under SITE_URL, a title and
 // a meta description; JSON-LD must parse; no link may point at a reserved project-site path,
-// at another *.github.io host or at a page that was not built; sitemap and robots.txt exist;
-// and a repo page shows the install line and the registry link of each package of its repo.
+// at another *.github.io host or at a page that was not built, except the own GitHub Pages site
+// of a registry repo (`project_site`), which the hub must not build; sitemap and robots.txt
+// exist; and a repo page shows the install line and the registry link of each package of its repo.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, readGenerated, siteUrl } from './site-config.mjs';
@@ -12,6 +13,8 @@ import { repoPath } from '../src/lib/routes.mjs';
 const SITE = siteUrl();
 const HOST = new URL(SITE).host;
 const RESERVED = ['/profilescape/', '/vedic-astrology-toolkit/'];
+// Registry repos that serve their own GitHub Pages site on this host, always at /<name>/.
+const PROJECT_SITES = readGenerated('registry').repos.filter((r) => r.project_site).map((r) => `/${r.name}/`);
 const errors = [];
 const fail = (file, message) => errors.push(`${file}: ${message}`);
 
@@ -35,6 +38,7 @@ function checkUrl(file, raw, base) {
   if (url.host !== HOST && url.host.endsWith('github.io')) return fail(file, `links to ${url.host}; the site is ${HOST}`);
   if (url.host !== HOST) return;
   if (RESERVED.some((p) => `${url.pathname}/`.startsWith(p))) return fail(file, `links to reserved path ${url.pathname}`);
+  if (PROJECT_SITES.some((p) => `${url.pathname}/`.startsWith(p))) return;
   if (!built(url.pathname)) fail(file, `links to ${url.pathname}, which was not built`);
 }
 
@@ -42,7 +46,7 @@ function checkUrl(file, raw, base) {
 const jsonUrls = (node) =>
   typeof node === 'string' ? (/^https?:\/\//.test(node) ? [node] : []) : Object.values(node ?? {}).flatMap(jsonUrls);
 
-for (const dir of RESERVED) if (existsSync(join(DIST, dir))) fail(dir, 'the hub must not build this path');
+for (const dir of [...RESERVED, ...PROJECT_SITES]) if (existsSync(join(DIST, dir))) fail(dir, 'the hub must not build this path');
 
 let pages = 0;
 let blocks = 0;

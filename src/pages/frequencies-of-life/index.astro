@@ -51,6 +51,7 @@ const posts = (await getPosts()).slice(0, 3);
             <li>
               <p class="repo-head">
                 {r.path ? <a href={r.path}><code>{r.name}</code></a> : <code>{r.name}</code>} <Status status={r.status} />
+                {r.site && <> · <a href={r.site}>open {r.title}</a></>}
               </p>
               <p>{r.description}</p>
               <p class="meta">{r.licences.join(' · ')}</p>

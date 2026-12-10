@@ -44,7 +44,7 @@ SHOW_DRAFTS=1 npm run build  # include posts marked draft: true
 ## How it is verified
 
 - **Build:** CI builds every page on every push and pull request, and deploys `main` to GitHub Pages.
-- **Built pages:** `scripts/check-dist.mjs` runs after every build. It fails unless every page has one canonical URL under `SITE_URL`, a title and a meta description, all JSON-LD parses, every internal link resolves, no link points to another `*.github.io` host or to the reserved paths `/profilescape/` and `/vedic-astrology-toolkit/`, the sitemap and `robots.txt` exist, and every repo page shows the install line and the registry link of each package that `registry.json` lists for its repo (`packages`: its names on crates.io, PyPI and npm).
+- **Built pages:** `scripts/check-dist.mjs` runs after every build. It fails unless every page has one canonical URL under `SITE_URL`, a title and a meta description, all JSON-LD parses, every internal link resolves, no link points to another `*.github.io` host or to the reserved paths `/profilescape/` and `/vedic-astrology-toolkit/`, a repo with its own GitHub Pages site (`project_site: true` in `registry.json`, served at `/<name>/`) may be linked but its path is never built by the hub, the sitemap and `robots.txt` exist, and every repo page shows the install line and the registry link of each package that `registry.json` lists for its repo (`packages`: its names on crates.io, PyPI and npm).
 - **Links:** the site address comes from `site.json` in [chethandvg/.github](https://github.com/chethandvg/.github), and CI fails on links to an old address.
 
 ## Cite

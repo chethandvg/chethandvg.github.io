@@ -44,6 +44,9 @@ const code = (repo) => ({
   codeRepository: repo.github,
   license: spdx(repo.licence),
   ...(repo.doi && { identifier: `https://doi.org/${repo.doi}` }),
+  ...(repo.site && {
+    targetProduct: { '@type': 'WebApplication', name: repo.title, url: repo.site, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any, in a web browser' },
+  }),
   author: author(),
   isPartOf: project(),
 });

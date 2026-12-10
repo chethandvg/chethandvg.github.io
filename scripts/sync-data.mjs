@@ -43,6 +43,8 @@ for (const repo of registry.repos) {
   if (names.has(repo.name)) throw new Error(`registry.json lists ${repo.name} twice`);
   if (!(repo.layer in registry.layers)) throw new Error(`registry.json: ${repo.name} has unknown layer ${repo.layer}`);
   for (const problem of packageErrors(repo)) throw new Error(`registry.json: ${repo.name}: ${problem}`);
+  if ('project_site' in repo && typeof repo.project_site !== 'boolean') throw new Error(`registry.json: ${repo.name}: project_site must be true or false`);
+  if (repo.project_site && repo.status === 'planned') throw new Error(`registry.json: ${repo.name}: a planned repo has no project site yet`);
   names.add(repo.name);
 }
 for (const repo of registry.repos) {
